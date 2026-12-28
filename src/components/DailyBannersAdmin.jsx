@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Flame, Upload, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Flame, Upload, RotateCcw, CheckCircle2, Power } from 'lucide-react';
 import { compressImageFile } from '../utils/format';
 
 export default function DailyBannersAdmin({
@@ -28,11 +28,24 @@ export default function DailyBannersAdmin({
     try {
       const dataUrl = await compressImageFile(file, 960, 0.82);
       updateSection(key, { image: dataUrl });
-      flash('Photo de la bannière mise à jour !');
+      flash('Banner photo updated!');
     } catch {
-      alert('Impossible de lire cette image.');
+      alert('Could not read this image.');
     }
     e.target.value = '';
+  };
+
+  const anyEnabled =
+    banners.special?.enabled !== false || banners.discount?.enabled !== false;
+
+  const toggleAllBanners = () => {
+    const nextState = !anyEnabled;
+    onUpdateBanners({
+      ...banners,
+      special: { ...banners.special, enabled: nextState },
+      discount: { ...banners.discount, enabled: nextState },
+    });
+    flash(nextState ? 'Both banners turned ON.' : 'Both banners turned OFF.');
   };
 
   return (
@@ -40,23 +53,37 @@ export default function DailyBannersAdmin({
       <div className="washi-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-serif-display font-bold text-xl">
-            Bannières Frontales — Spécial du Jour & Réduction
+            Front Banners — Today’s Special & Today’s Discount
           </h2>
           <p className="text-xs text-[#78716C] mt-0.5">
-            Contrôlez les deux bannières vedettes affichées tout en haut du site client.
+            Turn each banner ON or OFF individually, or customize text, prices, promo code & photos.
           </p>
         </div>
-        <button
-          onClick={() => {
-            if (window.confirm('Réinitialiser les bannières du jour par défaut ?')) {
-              onResetBanners();
-              flash('Bannières réinitialisées.');
-            }
-          }}
-          className="px-3.5 py-2 rounded-full bg-[#FBF0EE] text-[#C83E2B] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" /> Reset
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleAllBanners}
+            className={`px-4 py-2 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+              anyEnabled
+                ? 'bg-[#E1381F] hover:bg-[#C92F19] text-white'
+                : 'bg-[#2E7D4F] hover:bg-[#256640] text-white'
+            }`}
+          >
+            <Power className="w-3.5 h-3.5" />
+            <span>{anyEnabled ? 'Turn Both OFF' : 'Turn Both ON'}</span>
+          </button>
+          <button
+            onClick={() => {
+              if (window.confirm('Reset daily banners to defaults?')) {
+                onResetBanners();
+                flash('Daily banners reset.');
+              }
+            }}
+            className="px-3.5 py-2 rounded-full bg-[#FBF0EE] text-[#C83E2B] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" /> Reset
+          </button>
+        </div>
       </div>
 
       {notice && (
@@ -75,18 +102,25 @@ export default function DailyBannersAdmin({
               </span>
               <div>
                 <h3 className="font-serif-display font-bold text-lg">1. Today’s Special</h3>
-                <p className="text-[11px] text-[#78716C]">Plat vedette du jour</p>
+                <p className="text-[11px] text-[#78716C]">Featured dish spotlight</p>
               </div>
             </div>
-            <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={banners.special?.enabled !== false}
-                onChange={(e) => updateSection('special', { enabled: e.target.checked })}
-                className="w-4 h-4 accent-[#E1381F]"
-              />
-              <span>Visible</span>
-            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const next = banners.special?.enabled === false;
+                updateSection('special', { enabled: next });
+                flash(next ? 'Today’s Special turned ON.' : 'Today’s Special turned OFF.');
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                banners.special?.enabled !== false
+                  ? 'bg-[#2E7D4F] text-white'
+                  : 'bg-[#FBF0EE] text-[#C83E2B] border border-[#E1381F]/40'
+              }`}
+            >
+              <Power className="w-3.5 h-3.5" />
+              <span>{banners.special?.enabled !== false ? 'ON (Visible)' : 'OFF (Hidden)'}</span>
+            </button>
           </div>
 
           <div className="space-y-3">
@@ -199,18 +233,25 @@ export default function DailyBannersAdmin({
               </span>
               <div>
                 <h3 className="font-serif-display font-bold text-lg">2. Today’s Discount</h3>
-                <p className="text-[11px] text-[#78716C]">Promotion & code du jour</p>
+                <p className="text-[11px] text-[#78716C]">Daily promo & coupon code</p>
               </div>
             </div>
-            <label className="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
-              <input
-                type="checkbox"
-                checked={banners.discount?.enabled !== false}
-                onChange={(e) => updateSection('discount', { enabled: e.target.checked })}
-                className="w-4 h-4 accent-[#E1381F]"
-              />
-              <span>Visible</span>
-            </label>
+            <button
+              type="button"
+              onClick={() => {
+                const next = banners.discount?.enabled === false;
+                updateSection('discount', { enabled: next });
+                flash(next ? 'Today’s Discount turned ON.' : 'Today’s Discount turned OFF.');
+              }}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                banners.discount?.enabled !== false
+                  ? 'bg-[#2E7D4F] text-white'
+                  : 'bg-[#FBF0EE] text-[#C83E2B] border border-[#E1381F]/40'
+              }`}
+            >
+              <Power className="w-3.5 h-3.5" />
+              <span>{banners.discount?.enabled !== false ? 'ON (Visible)' : 'OFF (Hidden)'}</span>
+            </button>
           </div>
 
           <div className="space-y-3">

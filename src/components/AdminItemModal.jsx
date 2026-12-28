@@ -9,9 +9,25 @@ import {
   Globe,
   Zap,
   Flame,
+  Clock,
+  Tag,
 } from 'lucide-react';
 import { CATEGORIES, ALLERGEN_OPTIONS, BUILTIN_GALLERY } from '../data/initialData';
 import { compressImageFile } from '../utils/format';
+
+const BADGE_PRESETS = [
+  { label: 'None', value: '' },
+  { label: 'Signature', value: 'Signature' },
+  { label: 'Chef Choice', value: 'Chef Choice' },
+  { label: 'Popular', value: 'Popular' },
+  { label: 'Bestseller', value: 'Bestseller' },
+  { label: 'Express', value: 'Express' },
+  { label: 'Fresh', value: 'Fresh' },
+  { label: 'Special', value: 'Special' },
+  { label: 'House Made', value: 'House Made' },
+];
+
+const PREP_TIME_PRESETS = ['1 min', '3 min', '5 min', '8 min', '10 min', '12 min', '15 min', '20 min'];
 
 const EMPTY_ITEM = {
   id: '',
@@ -79,7 +95,7 @@ export default function AdminItemModal({
       ...prev,
       section: newSection,
       category: firstMatchingCat,
-      prepTime: newSection === 'ready-to-go' ? '3 min' : '12 min',
+      prepTime: prev.prepTime || (newSection === 'ready-to-go' ? '3 min' : '12 min'),
     }));
   };
 
@@ -91,7 +107,7 @@ export default function AdminItemModal({
       const dataUrl = await compressImageFile(file);
       setForm((prev) => ({ ...prev, image: dataUrl }));
     } catch {
-      alert('Impossible de lire cette image. Essayez un fichier JPG ou PNG.');
+      alert('Could not read this image. Please try a JPG or PNG file.');
     } finally {
       setUploading(false);
     }
@@ -147,7 +163,7 @@ export default function AdminItemModal({
 
   const handleSubmit = (targetStatus) => {
     if (!form.name.trim()) {
-      alert('Veuillez saisir le nom du plat.');
+      alert('Please enter a dish name before saving.');
       return;
     }
     const cleanVariants = form.variants.filter((v) => v.label.trim() !== '');
@@ -163,32 +179,33 @@ export default function AdminItemModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#1C1917]/55 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#14100D]/70 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[92vh] flex flex-col bg-[#FAF8F4] rounded-3xl border border-[#E8E2D6] shadow-2xl overflow-hidden"
+        className="w-full max-w-3xl max-h-[92dvh] flex flex-col bg-[#FAF8F4] rounded-3xl border border-[#E8E2D6] shadow-2xl overflow-hidden"
       >
         {/* Header */}
         <div className="px-6 py-4 bg-white border-b border-[#E8E2D6] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <h2 className="font-serif-display font-bold text-2xl text-[#1C1917]">
-              {initialItem ? 'Modifier le plat' : 'Nouveau plat'}
+            <h2 className="font-serif-display font-bold text-2xl">
+              {initialItem ? 'Edit Menu Item' : 'Create New Menu Item'}
             </h2>
             <span
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+              style={
                 form.status === 'published'
-                  ? 'bg-[#EEF4EC] text-[#3B5434] border-[#C9DEC3]'
-                  : 'bg-[#F3EFE6] text-[#57534E] border-[#DED7C9]'
-              }`}
+                  ? { backgroundColor: '#10B981', color: '#0A1611' }
+                  : { backgroundColor: '#FFE135', color: '#14100D' }
+              }
+              className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase"
             >
-              {form.status === 'published' ? 'Publié' : 'Brouillon'}
+              {form.status === 'published' ? 'Published' : 'Draft'}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-[#FAF8F4] hover:bg-[#F3EFE6] border border-[#E8E2D6] flex items-center justify-center cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] flex items-center justify-center cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -196,46 +213,112 @@ export default function AdminItemModal({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Kitchen Part Selector: Ready To Go vs Heavy Food */}
+          {/* Kitchen Part Selector (High-Contrast Fixed for Dark & Light Mode!) */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-              Partie du menu
+            <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C]">
+              Menu Section
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => handleSectionChange('ready-to-go')}
-                className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
+                style={
                   form.section === 'ready-to-go'
-                    ? 'bg-[#EEF4EC] border-[#4A6741] ring-1 ring-[#4A6741]'
-                    : 'bg-white border-[#E8E2D6] hover:border-[#4A6741]'
+                    ? {
+                        backgroundColor: '#13261E',
+                        borderColor: '#10B981',
+                        color: '#FFFFFF',
+                        boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.35)',
+                      }
+                    : undefined
+                }
+                className={`p-3.5 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                  form.section === 'ready-to-go'
+                    ? ''
+                    : 'bg-white border-[#E8E2D6] hover:border-[#10B981]'
                 }`}
               >
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#C9DEC3] flex items-center justify-center text-[#4A6741]">
-                  <Zap className="w-4 h-4" />
+                <div className="flex items-center gap-3">
+                  <div
+                    style={{ backgroundColor: '#10B981', color: '#0A1611' }}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                  >
+                    <Zap className="w-4 h-4 fill-current" />
+                  </div>
+                  <div>
+                    <p
+                      style={form.section === 'ready-to-go' ? { color: '#FFFFFF' } : undefined}
+                      className="font-bold text-sm"
+                    >
+                      01 · Ready To Go
+                    </p>
+                    <p
+                      style={form.section === 'ready-to-go' ? { color: '#A7F3D0' } : undefined}
+                      className="text-[11px] text-[#78716C]"
+                    >
+                      Quick bites, snacks, drinks & sweets
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-semibold text-sm text-[#1C1917]">01 · Ready To Go</p>
-                  <p className="text-[11px] text-[#57534E]">Rapide, snacks, boissons & sucré</p>
-                </div>
+                {form.section === 'ready-to-go' && (
+                  <span
+                    style={{ backgroundColor: '#10B981', color: '#0A1611' }}
+                    className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0"
+                  >
+                    ✓ Active
+                  </span>
+                )}
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSectionChange('heavy-food')}
-                className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 cursor-pointer ${
+                style={
                   form.section === 'heavy-food'
-                    ? 'bg-[#FBF0EE] border-[#C83E2B] ring-1 ring-[#C83E2B]'
-                    : 'bg-white border-[#E8E2D6] hover:border-[#C83E2B]'
+                    ? {
+                        backgroundColor: '#2B120E',
+                        borderColor: '#E1381F',
+                        color: '#FFFFFF',
+                        boxShadow: '0 0 0 2px rgba(225, 56, 31, 0.38)',
+                      }
+                    : undefined
+                }
+                className={`p-3.5 rounded-2xl border-2 text-left transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                  form.section === 'heavy-food'
+                    ? ''
+                    : 'bg-white border-[#E8E2D6] hover:border-[#E1381F]'
                 }`}
               >
-                <div className="w-9 h-9 rounded-xl bg-white border border-[#EBCBC6] flex items-center justify-center text-[#C83E2B]">
-                  <Flame className="w-4 h-4" />
+                <div className="flex items-center gap-3">
+                  <div
+                    style={{ backgroundColor: '#E1381F', color: '#FFFFFF' }}
+                    className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
+                  >
+                    <Flame className="w-4 h-4 fill-current" />
+                  </div>
+                  <div>
+                    <p
+                      style={form.section === 'heavy-food' ? { color: '#FFFFFF' } : undefined}
+                      className="font-bold text-sm"
+                    >
+                      02 · Heavy Food
+                    </p>
+                    <p
+                      style={form.section === 'heavy-food' ? { color: '#FECACA' } : undefined}
+                      className="text-[11px] text-[#78716C]"
+                    >
+                      Freshly cooked meals made to order
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-semibold text-sm text-[#1C1917]">02 · Heavy Food</p>
-                  <p className="text-[11px] text-[#57534E]">Plats consistants préparés à la commande</p>
-                </div>
+                {form.section === 'heavy-food' && (
+                  <span
+                    style={{ backgroundColor: '#E1381F', color: '#FFFFFF' }}
+                    className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase shrink-0"
+                  >
+                    ✓ Active
+                  </span>
+                )}
               </button>
             </div>
           </div>
@@ -243,23 +326,26 @@ export default function AdminItemModal({
           {/* Picture Manager */}
           <div className="p-4 rounded-2xl bg-white border border-[#E8E2D6] space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C] flex items-center gap-1.5">
-                <ImageIcon className="w-3.5 h-3.5" /> Photo du plat
+              <label className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C] flex items-center gap-1.5">
+                <ImageIcon className="w-3.5 h-3.5" /> Dish Photo
               </label>
               <div className="flex gap-1.5">
                 {[
-                  { id: 'upload', label: 'Importer' },
-                  { id: 'gallery', label: 'Galerie' },
-                  { id: 'url', label: 'URL' },
+                  { id: 'upload', label: 'Upload' },
+                  { id: 'gallery', label: 'Gallery' },
+                  { id: 'url', label: 'Image URL' },
                 ].map((t) => (
                   <button
                     key={t.id}
                     type="button"
                     onClick={() => setImageTab(t.id)}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer ${
+                    style={
                       imageTab === t.id
-                        ? 'bg-[#1C1917] text-[#FAF8F4] border-[#1C1917]'
-                        : 'bg-[#FAF8F4] text-[#57534E] border-[#E8E2D6]'
+                        ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                        : undefined
+                    }
+                    className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                      imageTab === t.id ? '' : 'bg-[#FAF8F4] text-[#57534E] border-[#E8E2D6]'
                     }`}
                   >
                     {t.label}
@@ -272,7 +358,7 @@ export default function AdminItemModal({
               <div className="sm:col-span-4 aspect-[4/3] rounded-xl overflow-hidden border border-[#E8E2D6] bg-[#F3EFE6]">
                 <img
                   src={form.image || './images/lunchbox-rice.jpg'}
-                  alt="Aperçu"
+                  alt="Preview"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -291,13 +377,13 @@ export default function AdminItemModal({
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
-                      className="w-full py-6 px-4 rounded-xl border border-dashed border-[#C8C0B2] bg-[#FAF8F4] hover:bg-[#F3EFE6] flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="w-full py-6 px-4 rounded-xl border border-dashed border-[#C8C0B2] bg-[#FAF8F4] flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <Upload className="w-5 h-5 text-[#C83E2B]" />
-                      <span className="font-semibold text-xs text-[#1C1917]">
-                        {uploading ? 'Optimisation...' : 'Choisir une photo depuis votre appareil'}
+                      <Upload className="w-5 h-5 text-[#FFE135]" />
+                      <span className="font-semibold text-xs">
+                        {uploading ? 'Optimizing image...' : 'Click to upload a photo from your device'}
                       </span>
-                      <span className="text-[11px] text-[#78716C]">JPG, PNG ou WebP</span>
+                      <span className="text-[11px] text-[#78716C]">JPG, PNG or WebP</span>
                     </button>
                   </>
                 )}
@@ -310,7 +396,7 @@ export default function AdminItemModal({
                         type="button"
                         onClick={() => setForm((p) => ({ ...p, image: pic.url }))}
                         className={`aspect-square rounded-lg overflow-hidden border-2 cursor-pointer ${
-                          form.image === pic.url ? 'border-[#C83E2B]' : 'border-transparent'
+                          form.image === pic.url ? 'border-[#FFE135]' : 'border-transparent'
                         }`}
                         title={pic.label}
                       >
@@ -325,7 +411,7 @@ export default function AdminItemModal({
                     type="url"
                     value={form.image}
                     onChange={(e) => setForm((p) => ({ ...p, image: e.target.value }))}
-                    placeholder="https://exemple.com/photo-plat.jpg"
+                    placeholder="https://example.com/my-dish-photo.jpg"
                     className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-medium"
                   />
                 )}
@@ -336,26 +422,26 @@ export default function AdminItemModal({
           {/* Core Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2 space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
-                Nom du plat *
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
+                Dish Name *
               </label>
               <input
                 type="text"
                 value={form.name}
                 onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-                placeholder="Ex : Lunch Box Riz au Poulet"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm font-medium focus:outline-none focus:border-[#1C1917]"
+                placeholder="e.g. Chicken Rice Lunch Box"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm font-medium focus:outline-none focus:border-[#FFE135]"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
-                Sous-catégorie
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
+                Category
               </label>
               <select
                 value={form.category}
                 onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm font-medium focus:outline-none focus:border-[#1C1917]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm font-medium focus:outline-none focus:border-[#FFE135]"
               >
                 {sectionCategories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
@@ -366,8 +452,8 @@ export default function AdminItemModal({
             </div>
 
             <div className="space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
-                Prix ({currency})
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
+                Price ({currency})
               </label>
               <input
                 type="number"
@@ -375,54 +461,135 @@ export default function AdminItemModal({
                 step="100"
                 value={form.price}
                 onChange={(e) => setForm((p) => ({ ...p, price: Number(e.target.value) }))}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] tabular-nums text-sm font-semibold focus:outline-none focus:border-[#1C1917]"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
-                Mention discrète (optionnel)
-              </label>
-              <input
-                type="text"
-                value={form.badge}
-                onChange={(e) => setForm((p) => ({ ...p, badge: e.target.value }))}
-                placeholder="Ex : Signature, Chef Choice, Express"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm focus:outline-none focus:border-[#1C1917]"
-              />
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
-                Temps de préparation
-              </label>
-              <input
-                type="text"
-                value={form.prepTime}
-                onChange={(e) => setForm((p) => ({ ...p, prepTime: e.target.value }))}
-                placeholder="Ex : 12 min"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm focus:outline-none focus:border-[#1C1917]"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] tabular-nums text-sm font-bold focus:outline-none focus:border-[#FFE135]"
               />
             </div>
 
             <div className="sm:col-span-2 space-y-1">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
                 Description
               </label>
               <textarea
                 rows={3}
                 value={form.description}
                 onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-                placeholder="Décrivez les saveurs et la préparation..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm focus:outline-none focus:border-[#1C1917]"
+                placeholder="Describe flavors, freshness, and cooking style..."
+                className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED7C9] text-sm focus:outline-none focus:border-[#FFE135]"
               />
             </div>
           </div>
 
+          {/* ================= DEDICATED BADGE EDITOR (TOP-LEFT PILL) ================= */}
+          <div className="p-4 rounded-2xl bg-white border border-[#E8E2D6] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C] flex items-center gap-1.5">
+                <Tag className="w-3.5 h-3.5 text-[#E1381F]" /> Dish Badge (Top-Left Label)
+              </label>
+              {form.badge && (
+                <span
+                  style={{ backgroundColor: '#E1381F', color: '#FFFFFF' }}
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                >
+                  Preview: {form.badge}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {BADGE_PRESETS.map((preset) => {
+                const active = (form.badge || '') === preset.value;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setForm((p) => ({ ...p, badge: preset.value }))}
+                    style={
+                      active
+                        ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                        : undefined
+                    }
+                    className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
+                      active ? '' : 'bg-[#FAF8F4] text-[#57534E] border-[#E8E2D6]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <input
+              type="text"
+              value={form.badge || ''}
+              onChange={(e) => setForm((p) => ({ ...p, badge: e.target.value }))}
+              placeholder="Or type any custom badge (leave empty to hide badge)..."
+              className="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-medium"
+            />
+          </div>
+
+          {/* ================= DEDICATED COOKING TIME EDITOR (TOP-RIGHT BADGE) ================= */}
+          <div className="p-4 rounded-2xl bg-white border border-[#E8E2D6] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C] flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#FFE135]" /> Cooking / Prep Time (Top-Right Badge)
+              </label>
+              {form.prepTime && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#171310] text-white text-[11px] font-semibold">
+                  <Clock className="w-3 h-3 text-[#FFE135]" /> {form.prepTime}
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, prepTime: '' }))}
+                style={
+                  !form.prepTime
+                    ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                    : undefined
+                }
+                className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                  !form.prepTime ? '' : 'bg-[#FAF8F4] text-[#57534E] border-[#E8E2D6]'
+                }`}
+              >
+                Hide Time
+              </button>
+              {PREP_TIME_PRESETS.map((t) => {
+                const active = form.prepTime === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setForm((p) => ({ ...p, prepTime: t }))}
+                    style={
+                      active
+                        ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                        : undefined
+                    }
+                    className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                      active ? '' : 'bg-[#FAF8F4] text-[#57534E] border-[#E8E2D6]'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
+            </div>
+
+            <input
+              type="text"
+              value={form.prepTime || ''}
+              onChange={(e) => setForm((p) => ({ ...p, prepTime: e.target.value }))}
+              placeholder="Or type custom cooking time (e.g. 7–10 min, Ready Now)..."
+              className="w-full px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-medium"
+            />
+          </div>
+
           {/* Contains / Ingredients */}
           <div className="p-4 rounded-2xl bg-white border border-[#E8E2D6] space-y-3">
-            <label className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-              Composition / Ingrédients
+            <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C]">
+              Ingredients / What It Contains
             </label>
             <div className="flex gap-2">
               <input
@@ -435,21 +602,22 @@ export default function AdminItemModal({
                     addIngredient();
                   }
                 }}
-                placeholder="Ajouter un ingrédient puis Entrée..."
-                className="flex-1 px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] text-xs focus:outline-none focus:border-[#1C1917]"
+                placeholder="Add an ingredient and press Enter..."
+                className="flex-1 px-3.5 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] text-xs"
               />
               <button
                 type="button"
                 onClick={addIngredient}
-                className="px-4 py-2 rounded-xl bg-[#1C1917] text-[#FAF8F4] font-semibold text-xs flex items-center gap-1 cursor-pointer"
+                style={{ backgroundColor: '#FFE135', color: '#14100D' }}
+                className="px-4 py-2 rounded-xl font-extrabold text-xs flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Ajouter
+                <Plus className="w-3.5 h-3.5" /> Add
               </button>
             </div>
 
             <div className="flex flex-wrap gap-1.5">
               {form.contains.length === 0 ? (
-                <p className="text-xs text-[#A8A29E] italic">Aucun ingrédient ajouté.</p>
+                <p className="text-xs text-[#A8A29E] italic">No ingredients added yet.</p>
               ) : (
                 form.contains.map((ing, idx) => (
                   <span
@@ -460,7 +628,7 @@ export default function AdminItemModal({
                     <button
                       type="button"
                       onClick={() => removeIngredient(idx)}
-                      className="text-[#78716C] hover:text-[#C83E2B] cursor-pointer"
+                      className="text-[#78716C] hover:text-[#E1381F] cursor-pointer"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -472,8 +640,8 @@ export default function AdminItemModal({
 
           {/* Allergens */}
           <div className="space-y-2">
-            <label className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-              Allergènes & Régimes
+            <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C]">
+              Allergens & Dietary Tags
             </label>
             <div className="flex flex-wrap gap-1.5">
               {ALLERGEN_OPTIONS.map((alg) => {
@@ -483,10 +651,13 @@ export default function AdminItemModal({
                     key={alg}
                     type="button"
                     onClick={() => toggleAllergen(alg)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                    style={
                       selected
-                        ? 'bg-[#1C1917] text-[#FAF8F4] border-[#1C1917]'
-                        : 'bg-white text-[#57534E] border-[#E8E2D6]'
+                        ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                        : undefined
+                    }
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
+                      selected ? '' : 'bg-white text-[#57534E] border-[#E8E2D6]'
                     }`}
                   >
                     {selected ? '✓ ' : '+ '}
@@ -497,23 +668,23 @@ export default function AdminItemModal({
             </div>
           </div>
 
-          {/* Variants */}
+          {/* Variants / Sizes */}
           <div className="p-4 rounded-2xl bg-white border border-[#E8E2D6] space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#78716C]">
-                  Formats / Variantes (optionnel)
+                <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#78716C]">
+                  Sizes / Variants (Optional)
                 </label>
                 <p className="text-[11px] text-[#A8A29E]">
-                  Ex : Petit format / Grand format, ou saveurs au choix.
+                  e.g. Small / Large, or flavor options.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={addVariant}
-                className="px-3 py-1.5 rounded-full bg-[#FAF8F4] hover:bg-[#F3EFE6] border border-[#E8E2D6] text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                className="px-3 py-1.5 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Ajouter
+                <Plus className="w-3.5 h-3.5" /> Add Variant
               </button>
             </div>
 
@@ -521,22 +692,22 @@ export default function AdminItemModal({
               <div key={idx} className="flex items-center gap-2">
                 <input
                   type="text"
-                  placeholder="Nom (ex : Grand format)"
+                  placeholder="Option name (e.g. Large)"
                   value={v.label}
                   onChange={(e) => updateVariant(idx, 'label', e.target.value)}
                   className="flex-1 px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-medium"
                 />
                 <input
                   type="number"
-                  placeholder="Prix"
+                  placeholder="Price"
                   value={v.price}
                   onChange={(e) => updateVariant(idx, 'price', e.target.value)}
-                  className="w-28 px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] tabular-nums text-xs font-semibold"
+                  className="w-28 px-3 py-2 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] tabular-nums text-xs font-bold"
                 />
                 <button
                   type="button"
                   onClick={() => removeVariant(idx)}
-                  className="p-2 rounded-xl border border-[#E8E2D6] text-[#C83E2B] hover:bg-[#FBF0EE] cursor-pointer"
+                  className="p-2 rounded-xl border border-[#E8E2D6] text-[#E1381F] cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -550,17 +721,18 @@ export default function AdminItemModal({
           <button
             type="button"
             onClick={() => handleSubmit('draft')}
-            className="px-5 py-2.5 rounded-full bg-[#FAF8F4] hover:bg-[#F3EFE6] border border-[#DED7C9] text-[#1C1917] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-[#FAF8F4] border border-[#DED7C9] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <FileEdit className="w-3.5 h-3.5" /> Enregistrer en brouillon
+            <FileEdit className="w-3.5 h-3.5" /> Save as Draft
           </button>
 
           <button
             type="button"
             onClick={() => handleSubmit('published')}
-            className="px-6 py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-[#FAF8F4] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+            style={{ backgroundColor: '#FFE135', color: '#14100D' }}
+            className="px-6 py-2.5 rounded-full font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow-md"
           >
-            <Globe className="w-3.5 h-3.5 text-[#E7D7B9]" /> Enregistrer & Publier
+            <Globe className="w-3.5 h-3.5" /> Save & Publish
           </button>
         </div>
       </div>

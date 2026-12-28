@@ -121,7 +121,7 @@ export default function App() {
       setPinError('');
       setPinInput('');
     } else {
-      setPinError('Code PIN incorrect (PIN par défaut : 1234)');
+      setPinError('Incorrect PIN (Default PIN: 1234)');
     }
   };
 
@@ -148,11 +148,11 @@ export default function App() {
     const copy = {
       ...item,
       id: `item-${Date.now()}`,
-      name: `${item.name} (Copie)`,
+      name: `${item.name} (Copy)`,
       status: 'draft',
     };
     setItems((prev) => [copy, ...prev]);
-    showToast(`"${copy.name}" créé en brouillon`);
+    showToast(`"${copy.name}" saved as draft`);
   };
 
   // ================= OWNER PIN LOCK SCREEN =================
@@ -180,21 +180,21 @@ export default function App() {
               className="h-16 w-auto object-contain mx-auto"
             />
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E1381F]/20 border border-[#E1381F]/40 text-[#FCA5A5] text-[11px] font-bold uppercase tracking-widest">
-              <ShieldCheck className="w-3.5 h-3.5" /> Admin Host Privé
+              <ShieldCheck className="w-3.5 h-3.5" /> Private Admin Host
             </div>
             <h1 className="font-serif-display font-extrabold text-2xl sm:text-3xl text-white">
               Lunchbox Admin Portal
             </h1>
             <p className="text-xs text-[#A8A29E]">
-              Accès réservé au propriétaire pour gérer la carte, les brouillons, le Standby Menu et
-              WhatsApp.
+              Owner access only — manage menu items, drafts, Standby Menu, reviews, analytics &
+              WhatsApp delivery.
             </p>
           </div>
 
           <form onSubmit={handleUnlock} className="space-y-4">
             <div className="space-y-1.5">
               <label className="block text-[11px] font-bold uppercase tracking-wider text-[#C7BEB4]">
-                Code PIN Propriétaire
+                Owner Passcode PIN
               </label>
               <input
                 type="password"
@@ -210,7 +210,7 @@ export default function App() {
               />
               {pinError && <p className="text-xs text-[#F87171] font-medium">{pinError}</p>}
               <p className="text-[11px] text-[#78716C] text-center">
-                Code PIN par défaut : <strong className="text-[#FFE135]">1234</strong>
+                Default PIN: <strong className="text-[#FFE135]">1234</strong>
               </p>
             </div>
 
@@ -218,7 +218,7 @@ export default function App() {
               type="submit"
               className="w-full py-3.5 rounded-full bg-[#FFE135] keep-dark-ink text-[#14100D] font-extrabold text-sm flex items-center justify-center gap-2 hover:brightness-105 transition-all cursor-pointer shadow-lg"
             >
-              <Unlock className="w-4 h-4" /> Déverrouiller Admin Studio
+              <Unlock className="w-4 h-4" /> Unlock Admin Studio
             </button>
           </form>
 
@@ -229,7 +229,7 @@ export default function App() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C7BEB4] hover:text-[#FFE135] transition-colors"
             >
-              Ouvrir le site client Lunchbox <ExternalLink className="w-3.5 h-3.5" />
+              Open Customer Storefront <ExternalLink className="w-3.5 h-3.5" />
             </a>
           </div>
         </div>
@@ -254,7 +254,7 @@ export default function App() {
                 Admin Host
               </span>
               <p className="text-[11px] text-[#A8A29E] hidden sm:block mt-0.5">
-                Console Propriétaire • Indépendante du site client
+                Owner Console • Hosted separately from customer storefront
               </p>
             </div>
           </div>
@@ -266,14 +266,14 @@ export default function App() {
               rel="noreferrer"
               className="px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-[#FFE135] inline-flex items-center gap-1.5 transition-colors"
             >
-              <span className="hidden sm:inline">Site Client Live</span>
-              <span className="sm:hidden">Site</span>
+              <span className="hidden sm:inline">Live Storefront</span>
+              <span className="sm:hidden">Store</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
 
             <button
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-              title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'}
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[#FFE135] flex items-center justify-center cursor-pointer"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -284,7 +284,7 @@ export default function App() {
               className="px-3.5 py-2 rounded-full bg-[#1C1917] hover:bg-[#292524] border border-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Lock className="w-3.5 h-3.5 text-[#FCA5A5]" />
-              <span className="hidden sm:inline">Verrouiller</span>
+              <span className="hidden sm:inline">Lock</span>
             </button>
           </div>
         </div>

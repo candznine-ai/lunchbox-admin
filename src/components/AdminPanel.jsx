@@ -21,6 +21,7 @@ import {
   BarChart3,
   Star,
   Tag,
+  Clock,
 } from 'lucide-react';
 import { formatPrice, getWhatsAppUrl } from '../utils/format';
 import AdminItemModal from './AdminItemModal';
@@ -118,16 +119,16 @@ export default function AdminPanel({
         const parsed = JSON.parse(ev.target.result);
         if (Array.isArray(parsed.items)) {
           onImportMenu(parsed);
-          notifySaved('Sauvegarde importée avec succès.');
+          notifySaved('Backup imported successfully.');
         }
       } catch {
-        alert('Fichier JSON invalide.');
+        alert('Invalid JSON file.');
       }
     };
     reader.readAsText(file);
   };
 
-  const notifySaved = (msg = 'Modifications enregistrées.') => {
+  const notifySaved = (msg = 'Changes saved.') => {
     setSavedNotice(msg);
     setTimeout(() => setSavedNotice(''), 2500);
   };
@@ -144,13 +145,14 @@ export default function AdminPanel({
           />
           <div className="border-l border-[#E8E2D6] pl-4">
             <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E1381F]">
-              Administration • {settings.restaurantName}
+              Admin Portal • {settings.restaurantName}
             </span>
-            <h1 className="font-serif-display font-bold text-2xl sm:text-3xl text-[#1C1917] mt-0.5">
-              Gestion de la Carte & Livraisons
+            <h1 className="font-serif-display font-bold text-2xl sm:text-3xl mt-0.5">
+              Menu, Analytics, Reviews & Delivery
             </h1>
             <p className="text-xs sm:text-sm text-[#57534E] mt-0.5">
-              Organisez vos articles en Ready To Go ou Heavy Food, préparez vos brouillons et configurez WhatsApp.
+              Edit dishes, badges, cooking times, drafts, Standby Menu, daily promos, reviews &
+              WhatsApp settings.
             </p>
           </div>
         </div>
@@ -158,15 +160,16 @@ export default function AdminPanel({
         <div className="flex flex-wrap gap-2.5">
           <button
             onClick={() => openCreateModal('draft')}
-            className="px-4 py-2.5 rounded-full bg-[#FAF8F4] hover:bg-[#F3EFE6] border border-[#DED7C9] text-[#1C1917] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2.5 rounded-full bg-[#FAF8F4] border border-[#DED7C9] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <FileEdit className="w-3.5 h-3.5" /> Nouveau Brouillon
+            <FileEdit className="w-3.5 h-3.5" /> New Draft
           </button>
           <button
             onClick={() => openCreateModal('published')}
-            className="px-5 py-2.5 rounded-full bg-[#1C1917] hover:bg-[#292524] text-[#FAF8F4] font-semibold text-xs flex items-center gap-1.5 cursor-pointer"
+            style={{ backgroundColor: '#FFE135', color: '#14100D' }}
+            className="px-5 py-2.5 rounded-full font-extrabold text-xs flex items-center gap-1.5 cursor-pointer shadow"
           >
-            <Plus className="w-4 h-4 text-[#E7D7B9]" /> Nouveau Plat
+            <Plus className="w-4 h-4" /> New Dish
           </button>
         </div>
       </div>
@@ -180,13 +183,13 @@ export default function AdminPanel({
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[#E8E2D6] pb-4">
         {[
-          { id: 'analytics', label: 'Clients & Analyse', icon: BarChart3 },
-          { id: 'banners', label: 'Spécial & Promo', icon: Tag },
-          { id: 'reviews', label: `Avis Clients (${reviews.length})`, icon: Star },
-          { id: 'menu', label: `Carte & Brouillons (${items.length})`, icon: UtensilsCrossed },
-          { id: 'standby', label: 'Standby Menu (1:1)', icon: LayoutGrid },
-          { id: 'orders', label: `Commandes (${orders.length})`, icon: ClipboardList },
-          { id: 'settings', label: 'WhatsApp & Livraison', icon: Settings },
+          { id: 'analytics', label: 'Customers & Analytics', icon: BarChart3 },
+          { id: 'banners', label: 'Special & Discount', icon: Tag },
+          { id: 'reviews', label: `Reviews (${reviews.length})`, icon: Star },
+          { id: 'menu', label: `Menu & Drafts (${items.length})`, icon: UtensilsCrossed },
+          { id: 'standby', label: 'Standby Menu', icon: LayoutGrid },
+          { id: 'orders', label: `Orders (${orders.length})`, icon: ClipboardList },
+          { id: 'settings', label: 'WhatsApp & Delivery', icon: Settings },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -194,10 +197,13 @@ export default function AdminPanel({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-2 border transition-colors cursor-pointer ${
+              style={
                 active
-                  ? 'bg-[#1C1917] text-[#FAF8F4] border-[#1C1917]'
-                  : 'bg-white text-[#57534E] border-[#E8E2D6] hover:border-[#1C1917]'
+                  ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                  : undefined
+              }
+              className={`px-4 py-2 rounded-full text-xs font-bold flex items-center gap-2 border transition-colors cursor-pointer ${
+                active ? '' : 'bg-white text-[#57534E] border-[#E8E2D6]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" /> {tab.label}
@@ -243,25 +249,25 @@ export default function AdminPanel({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="washi-card rounded-2xl p-4">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
-                Publiés (En ligne)
+                Published (Live)
               </p>
-              <p className="font-serif-display font-bold text-3xl text-[#1C1917] mt-1">
+              <p className="font-serif-display font-bold text-3xl mt-1">
                 {publishedCount}
               </p>
             </div>
             <div className="washi-card rounded-2xl p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C83E2B]">
-                Brouillons (Drafts)
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#E1381F]">
+                Drafts
               </p>
-              <p className="font-serif-display font-bold text-3xl text-[#C83E2B] mt-1">
+              <p className="font-serif-display font-bold text-3xl text-[#E1381F] mt-1">
                 {draftCount}
               </p>
             </div>
             <div className="washi-card rounded-2xl p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4A6741]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#34D399]">
                 01 · Ready To Go
               </p>
-              <p className="font-serif-display font-bold text-3xl text-[#4A6741] mt-1">
+              <p className="font-serif-display font-bold text-3xl text-[#34D399] mt-1">
                 {readyCount}
               </p>
             </div>
@@ -269,7 +275,7 @@ export default function AdminPanel({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
                 02 · Heavy Food
               </p>
-              <p className="font-serif-display font-bold text-3xl text-[#1C1917] mt-1">
+              <p className="font-serif-display font-bold text-3xl mt-1">
                 {heavyCount}
               </p>
             </div>
@@ -279,17 +285,20 @@ export default function AdminPanel({
           <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'all', label: `Tous (${items.length})` },
-                { id: 'published', label: `Publiés (${publishedCount})` },
-                { id: 'draft', label: `Brouillons (${draftCount})` },
+                { id: 'all', label: `All (${items.length})` },
+                { id: 'published', label: `Published (${publishedCount})` },
+                { id: 'draft', label: `Drafts (${draftCount})` },
               ].map((f) => (
                 <button
                   key={f.id}
                   onClick={() => setStatusFilter(f.id)}
-                  className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
+                  style={
                     statusFilter === f.id
-                      ? 'bg-[#1C1917] text-[#FAF8F4] border-[#1C1917]'
-                      : 'bg-white text-[#57534E] border-[#E8E2D6]'
+                      ? { backgroundColor: '#FFE135', color: '#14100D', borderColor: '#FFE135' }
+                      : undefined
+                  }
+                  className={`px-3.5 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${
+                    statusFilter === f.id ? '' : 'bg-white text-[#57534E] border-[#E8E2D6]'
                   }`}
                 >
                   {f.label}
@@ -299,17 +308,20 @@ export default function AdminPanel({
               <span className="w-px h-6 bg-[#E8E2D6] self-center mx-1 hidden sm:block" />
 
               {[
-                { id: 'all', label: 'Toutes parties' },
+                { id: 'all', label: 'All Sections' },
                 { id: 'ready-to-go', label: '01 · Ready To Go' },
                 { id: 'heavy-food', label: '02 · Heavy Food' },
               ].map((s) => (
                 <button
                   key={s.id}
                   onClick={() => setSectionFilter(s.id)}
-                  className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${
+                  style={
                     sectionFilter === s.id
-                      ? 'bg-[#F3EFE6] text-[#1C1917] border-[#1C1917]'
-                      : 'bg-white text-[#57534E] border-[#E8E2D6]'
+                      ? { backgroundColor: '#E1381F', color: '#FFFFFF', borderColor: '#E1381F' }
+                      : undefined
+                  }
+                  className={`px-3.5 py-1.5 rounded-full border text-xs font-bold cursor-pointer ${
+                    sectionFilter === s.id ? '' : 'bg-white text-[#57534E] border-[#E8E2D6]'
                   }`}
                 >
                   {s.label}
@@ -323,8 +335,8 @@ export default function AdminPanel({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filtrer un plat..."
-                className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-[#E8E2D6] text-xs focus:outline-none focus:border-[#1C1917]"
+                placeholder="Search dishes..."
+                className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-[#E8E2D6] text-xs focus:outline-none focus:border-[#FFE135]"
               />
             </div>
           </div>
@@ -338,7 +350,7 @@ export default function AdminPanel({
                 <div
                   key={item.id}
                   className={`washi-card rounded-2xl p-4 flex gap-4 ${
-                    isDraft ? 'bg-[#FAF7F2] border-dashed border-[#C8C0B2]' : 'bg-white'
+                    isDraft ? 'border-dashed border-[#FFE135]/50' : ''
                   }`}
                 >
                   <div className="relative w-24 h-24 rounded-xl overflow-hidden shrink-0 bg-[#F3EFE6]">
@@ -348,41 +360,53 @@ export default function AdminPanel({
                       className="w-full h-full object-cover"
                     />
                     <span
-                      className={`absolute bottom-1.5 left-1.5 right-1.5 text-center py-0.5 rounded-full text-[10px] font-semibold ${
+                      style={
                         isDraft
-                          ? 'bg-[#1C1917]/80 text-[#FAF8F4]'
-                          : 'bg-[#EEF4EC]/95 text-[#3B5434]'
-                      }`}
+                          ? { backgroundColor: '#FFE135', color: '#14100D' }
+                          : { backgroundColor: '#10B981', color: '#0A1611' }
+                      }
+                      className="absolute bottom-1.5 left-1.5 right-1.5 text-center py-0.5 rounded-full text-[10px] font-extrabold uppercase"
                     >
-                      {isDraft ? 'Brouillon' : 'En ligne'}
+                      {isDraft ? 'Draft' : 'Live'}
                     </span>
                   </div>
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-serif-display font-bold text-lg text-[#1C1917] leading-snug truncate">
+                        <h3 className="font-serif-display font-bold text-lg leading-snug truncate">
                           {item.name}
                         </h3>
-                        <span className="tabular-nums font-bold text-xs text-[#1C1917] shrink-0">
+                        <span className="tabular-nums font-bold text-xs shrink-0 text-[#FFE135]">
                           {formatPrice(item.price, settings.currency)}
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                          style={
                             isReady
-                              ? 'bg-[#EEF4EC] text-[#3B5434]'
-                              : 'bg-[#FBF0EE] text-[#A63121]'
-                          }`}
+                              ? { backgroundColor: 'rgba(16,185,129,0.16)', color: '#34D399' }
+                              : { backgroundColor: 'rgba(225,56,31,0.18)', color: '#FCA5A5' }
+                          }
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold"
                         >
                           {isReady ? <Zap className="w-2.5 h-2.5" /> : <Flame className="w-2.5 h-2.5" />}
                           {isReady ? 'Ready To Go' : 'Heavy Food'}
                         </span>
-                        {item.contains?.length > 0 && (
-                          <span className="text-[11px] text-[#78716C]">
-                            {item.contains.length} ingrédients
+
+                        {item.badge && (
+                          <span
+                            style={{ backgroundColor: '#FFE135', color: '#14100D' }}
+                            className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+
+                        {item.prepTime && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] text-[10px] font-semibold">
+                            <Clock className="w-2.5 h-2.5 text-[#FFE135]" /> {item.prepTime}
                           </span>
                         )}
                       </div>
@@ -391,42 +415,43 @@ export default function AdminPanel({
                     <div className="flex flex-wrap items-center gap-1.5 mt-3">
                       <button
                         onClick={() => openEditModal(item)}
-                        className="px-3 py-1.5 rounded-full bg-[#1C1917] text-[#FAF8F4] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        style={{ backgroundColor: '#FFE135', color: '#14100D' }}
+                        className="px-3 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1 cursor-pointer"
                       >
-                        <Edit3 className="w-3 h-3" /> Modifier
+                        <Edit3 className="w-3 h-3" /> Edit
                       </button>
 
                       <button
                         onClick={() => onToggleStatus(item.id)}
-                        className="px-3 py-1.5 rounded-full bg-[#FAF8F4] hover:bg-[#F3EFE6] border border-[#E8E2D6] text-[#1C1917] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                       >
                         {isDraft ? (
                           <>
-                            <Globe className="w-3 h-3 text-[#4A6741]" /> Publier
+                            <Globe className="w-3 h-3 text-[#34D399]" /> Publish
                           </>
                         ) : (
                           <>
-                            <FileEdit className="w-3 h-3 text-[#78716C]" /> Brouillon
+                            <FileEdit className="w-3 h-3 text-[#78716C]" /> Move to Draft
                           </>
                         )}
                       </button>
 
                       <button
                         onClick={() => onDuplicateItem(item)}
-                        title="Dupliquer en brouillon"
-                        className="p-1.5 rounded-full bg-white border border-[#E8E2D6] text-[#57534E] hover:text-[#1C1917] cursor-pointer"
+                        title="Duplicate as draft"
+                        className="p-1.5 rounded-full bg-white border border-[#E8E2D6] text-[#57534E] cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" />
                       </button>
 
                       <button
                         onClick={() => {
-                          if (window.confirm(`Supprimer "${item.name}" ?`)) {
+                          if (window.confirm(`Delete "${item.name}"?`)) {
                             onDeleteItem(item.id);
                           }
                         }}
-                        title="Supprimer"
-                        className="p-1.5 rounded-full bg-white border border-[#E8E2D6] text-[#C83E2B] hover:bg-[#FBF0EE] cursor-pointer ml-auto"
+                        title="Delete"
+                        className="p-1.5 rounded-full bg-white border border-[#E8E2D6] text-[#E1381F] cursor-pointer ml-auto"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -454,11 +479,11 @@ export default function AdminPanel({
         <div className="space-y-4">
           {orders.length === 0 ? (
             <div className="washi-card rounded-3xl p-12 text-center space-y-2">
-              <h3 className="font-serif-display font-bold text-2xl text-[#1C1917]">
-                Aucune commande enregistrée
+              <h3 className="font-serif-display font-bold text-2xl">
+                No orders recorded yet
               </h3>
               <p className="text-sm text-[#78716C] max-w-md mx-auto">
-                Toutes les commandes passées via WhatsApp ou votre canal secondaire seront archivées ici.
+                All orders placed via WhatsApp or your secondary channel will be logged here.
               </p>
             </div>
           ) : (
@@ -470,18 +495,18 @@ export default function AdminPanel({
                 >
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="tabular-nums font-bold text-xs px-2.5 py-0.5 rounded-full bg-[#1C1917] text-[#FAF8F4]">
+                      <span className="tabular-nums font-bold text-xs px-2.5 py-0.5 rounded-full bg-[#1C1917] text-[#FFE135]">
                         #{ord.id}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] text-[11px] font-semibold uppercase">
                         {ord.channel}
                       </span>
                       <span className="text-xs text-[#78716C]">
-                        {new Date(ord.createdAt).toLocaleString('fr-FR')}
+                        {new Date(ord.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    <p className="text-xs font-medium text-[#1C1917]">
-                      {ord.customer?.name || 'Client'} • {ord.customer?.phone || '—'}
+                    <p className="text-xs font-medium">
+                      {ord.customer?.name || 'Customer'} • {ord.customer?.phone || '—'}
                       {ord.customer?.address ? ` • ${ord.customer.address}` : ''}
                     </p>
                     <ul className="text-xs text-[#57534E] space-y-0.5">
@@ -495,7 +520,7 @@ export default function AdminPanel({
                   </div>
 
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
-                    <span className="tabular-nums font-bold text-base text-[#1C1917]">
+                    <span className="tabular-nums font-bold text-base">
                       {formatPrice(ord.total, settings.currency)}
                     </span>
                     <select
@@ -503,9 +528,9 @@ export default function AdminPanel({
                       onChange={(e) => onUpdateOrderStatus(ord.id, e.target.value)}
                       className="px-3 py-1.5 rounded-full border border-[#E8E2D6] text-xs font-semibold bg-[#FAF8F4]"
                     >
-                      <option value="new">Nouvelle</option>
-                      <option value="preparing">En préparation</option>
-                      <option value="delivered">Livrée</option>
+                      <option value="new">New</option>
+                      <option value="preparing">Preparing</option>
+                      <option value="delivered">Delivered</option>
                     </select>
                   </div>
                 </div>
@@ -524,11 +549,11 @@ export default function AdminPanel({
                 <MessageCircle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-serif-display font-bold text-xl text-[#1C1917]">
-                  WhatsApp & Livraison
+                <h3 className="font-serif-display font-bold text-xl">
+                  WhatsApp & Delivery
                 </h3>
                 <p className="text-xs text-[#78716C]">
-                  Numéro de réception des commandes et tarifs de livraison.
+                  Configure order reception number and delivery pricing.
                 </p>
               </div>
             </div>
@@ -536,7 +561,7 @@ export default function AdminPanel({
             <div className="space-y-3.5">
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                  Numéro WhatsApp (indicatif pays sans +)
+                  WhatsApp Number (country code without +)
                 </label>
                 <input
                   type="text"
@@ -544,26 +569,26 @@ export default function AdminPanel({
                   onChange={(e) =>
                     onUpdateSettings({ ...settings, whatsappNumber: e.target.value })
                   }
-                  placeholder="Ex : 221771234567"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] tabular-nums text-sm font-semibold focus:outline-none focus:border-[#1C1917]"
+                  placeholder="e.g. 221771234567"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] tabular-nums text-sm font-semibold focus:outline-none focus:border-[#FFE135]"
                 />
                 <a
                   href={getWhatsAppUrl(
                     settings.whatsappNumber,
-                    `Test de commande depuis ${settings.restaurantName}`
+                    `Test order from ${settings.restaurantName}`
                   )}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold text-[#2E7D4F] hover:underline"
+                  className="inline-flex items-center gap-1 mt-1.5 text-xs font-semibold text-[#34D399] hover:underline"
                 >
-                  Tester le lien WhatsApp <ExternalLink className="w-3 h-3" />
+                  Test WhatsApp Link <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                    Devise
+                    Currency
                   </label>
                   <input
                     type="text"
@@ -574,7 +599,7 @@ export default function AdminPanel({
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                    Délai estimé
+                    Estimated Delivery
                   </label>
                   <input
                     type="text"
@@ -590,7 +615,7 @@ export default function AdminPanel({
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                    Frais de livraison
+                    Delivery Fee
                   </label>
                   <input
                     type="number"
@@ -603,7 +628,7 @@ export default function AdminPanel({
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                    Gratuit dès
+                    Free Delivery Over
                   </label>
                   <input
                     type="number"
@@ -617,14 +642,14 @@ export default function AdminPanel({
               </div>
 
               <label className="flex items-center justify-between p-3.5 rounded-xl bg-[#FAF8F4] border border-[#E8E2D6] cursor-pointer">
-                <span className="text-xs font-semibold text-[#1C1917]">
-                  Restaurant actuellement ouvert aux commandes
+                <span className="text-xs font-semibold">
+                  Restaurant currently open for orders
                 </span>
                 <input
                   type="checkbox"
                   checked={settings.isOpen}
                   onChange={(e) => onUpdateSettings({ ...settings, isOpen: e.target.checked })}
-                  className="w-4 h-4 accent-[#1C1917]"
+                  className="w-4 h-4 accent-[#E1381F]"
                 />
               </label>
             </div>
@@ -633,18 +658,18 @@ export default function AdminPanel({
           <div className="space-y-5">
             <div className="washi-card rounded-3xl p-6 space-y-4">
               <div>
-                <h3 className="font-serif-display font-bold text-xl text-[#1C1917]">
-                  Canal secondaire & Webhook
+                <h3 className="font-serif-display font-bold text-xl">
+                  Secondary Channel & Webhook
                 </h3>
                 <p className="text-xs text-[#78716C]">
-                  Connectez Instagram, Telegram, téléphone ou un webhook livraison (Make, Zapier, n8n).
+                  Connect Instagram, Telegram, Phone, or a delivery webhook (Make, Zapier, n8n).
                 </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                    Canal
+                    Channel
                   </label>
                   <select
                     value={settings.secondaryChannel?.type || 'instagram'}
@@ -662,12 +687,12 @@ export default function AdminPanel({
                     <option value="instagram">Instagram DM</option>
                     <option value="telegram">Telegram</option>
                     <option value="messenger">Messenger</option>
-                    <option value="phone">Téléphone</option>
+                    <option value="phone">Phone Call</option>
                   </select>
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                    Nom du bouton
+                    Button Label
                   </label>
                   <input
                     type="text"
@@ -688,7 +713,7 @@ export default function AdminPanel({
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                  Lien ou numéro
+                  Channel URL or Phone Number
                 </label>
                 <input
                   type="text"
@@ -708,7 +733,7 @@ export default function AdminPanel({
 
               <div>
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#78716C] mb-1">
-                  Webhook Livraison JSON (optionnel)
+                  Delivery Webhook URL (JSON, Optional)
                 </label>
                 <input
                   type="url"
@@ -720,34 +745,35 @@ export default function AdminPanel({
               </div>
 
               <button
-                onClick={() => notifySaved('Configuration enregistrée.')}
-                className="w-full py-3 rounded-full bg-[#1C1917] hover:bg-[#292524] text-[#FAF8F4] font-semibold text-xs cursor-pointer"
+                onClick={() => notifySaved('Settings saved.')}
+                style={{ backgroundColor: '#FFE135', color: '#14100D' }}
+                className="w-full py-3 rounded-full font-extrabold text-xs cursor-pointer"
               >
-                Enregistrer les paramètres
+                Save Settings
               </button>
             </div>
 
             <div className="washi-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h4 className="font-semibold text-xs text-[#1C1917]">Sauvegarde JSON</h4>
-                <p className="text-[11px] text-[#78716C]">Exportez ou restaurez votre carte.</p>
+                <h4 className="font-semibold text-xs">JSON Backup</h4>
+                <p className="text-[11px] text-[#78716C]">Export or restore your full menu.</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={handleExportJson}
                   className="px-3.5 py-2 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Download className="w-3.5 h-3.5" /> Exporter
+                  <Download className="w-3.5 h-3.5" /> Export
                 </button>
                 <label className="px-3.5 py-2 rounded-full bg-[#FAF8F4] border border-[#E8E2D6] text-xs font-semibold cursor-pointer">
-                  Importer
+                  Import
                   <input type="file" accept=".json" onChange={handleImportFile} className="hidden" />
                 </label>
                 <button
                   onClick={() => {
-                    if (window.confirm('Réinitialiser la carte Lunchbox par défaut ?')) {
+                    if (window.confirm('Reset the Lunchbox menu to defaults?')) {
                       onResetMenu();
-                      notifySaved('Carte réinitialisée.');
+                      notifySaved('Menu reset to defaults.');
                     }
                   }}
                   className="px-3.5 py-2 rounded-full bg-[#FBF0EE] text-[#C83E2B] text-xs font-semibold flex items-center gap-1 cursor-pointer"
@@ -771,8 +797,8 @@ export default function AdminPanel({
           onSaveItem(item);
           notifySaved(
             item.status === 'draft'
-              ? `"${item.name}" enregistré en brouillon.`
-              : `"${item.name}" publié sur la carte.`
+              ? `"${item.name}" saved as draft.`
+              : `"${item.name}" published to the menu.`
           );
         }}
       />
