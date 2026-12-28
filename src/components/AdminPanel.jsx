@@ -19,11 +19,13 @@ import {
   Flame,
   LayoutGrid,
   BarChart3,
+  Star,
 } from 'lucide-react';
 import { formatPrice, getWhatsAppUrl } from '../utils/format';
 import AdminItemModal from './AdminItemModal';
 import StandbyMenuEditor from './StandbyMenuEditor';
 import AnalyticsCustomersPanel from './AnalyticsCustomersPanel';
+import ReviewsAdminPanel from './ReviewsAdminPanel';
 
 export default function AdminPanel({
   items,
@@ -34,6 +36,11 @@ export default function AdminPanel({
   orders,
   onUpdateOrderStatus,
   visits = [],
+  reviews = [],
+  reviewsConfig,
+  onUpdateReviews,
+  onUpdateReviewsConfig,
+  onResetReviews,
   settings,
   onUpdateSettings,
   onResetMenu,
@@ -169,6 +176,7 @@ export default function AdminPanel({
       <div className="flex flex-wrap gap-2 border-b border-[#E8E2D6] pb-4">
         {[
           { id: 'analytics', label: 'Clients & Analyse', icon: BarChart3 },
+          { id: 'reviews', label: `Avis Clients (${reviews.length})`, icon: Star },
           { id: 'menu', label: `Carte & Brouillons (${items.length})`, icon: UtensilsCrossed },
           { id: 'standby', label: 'Standby Menu (1:1)', icon: LayoutGrid },
           { id: 'orders', label: `Commandes (${orders.length})`, icon: ClipboardList },
@@ -198,6 +206,17 @@ export default function AdminPanel({
           visits={visits}
           orders={orders}
           currency={settings.currency}
+        />
+      )}
+
+      {/* ================= TAB: REVIEWS CONTROL ================= */}
+      {activeTab === 'reviews' && (
+        <ReviewsAdminPanel
+          reviews={reviews}
+          config={reviewsConfig}
+          onUpdateReviews={onUpdateReviews}
+          onUpdateConfig={onUpdateReviewsConfig}
+          onResetReviews={onResetReviews}
         />
       )}
 

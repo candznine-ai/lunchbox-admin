@@ -2,18 +2,21 @@ import React, { useState, useEffect } from 'react';
 import { Lock, Unlock, ExternalLink, Sun, Moon, ShieldCheck, Check } from 'lucide-react';
 import { INITIAL_MENU_ITEMS, DEFAULT_SETTINGS } from './data/initialData';
 import { INITIAL_STANDBY_MENU } from './data/standbyMenuData';
+import { INITIAL_REVIEWS, DEFAULT_REVIEWS_CONFIG } from './data/reviewsData';
 import AdminPanel from './components/AdminPanel';
 
 const STOREFRONT_URL = 'https://candznine-ai.github.io/lunchbox-marketplace/';
 
 // Shared storage keys with lunchbox-marketplace so on https://candznine-ai.github.io
-// both hosts seamlessly share live visits, orders, customer numbers, and menu edits!
+// both hosts seamlessly share live visits, orders, customer numbers, reviews, and menu edits!
 const STORAGE_KEYS = {
   items: 'lunchbox_menu_items_v2',
   settings: 'lunchbox_settings_v2',
   orders: 'lunchbox_orders_v2',
   standby: 'lunchbox_standby_menu_v2',
   visits: 'lunchbox_visits_v1',
+  reviews: 'lunchbox_reviews_v1',
+  reviewsConfig: 'lunchbox_reviews_config_v1',
   pin: 'lunchbox_admin_pin_v1',
 };
 
@@ -42,6 +45,12 @@ export default function App() {
   );
   const [orders, setOrders] = useState(() => loadFromStorage(STORAGE_KEYS.orders, []));
   const [visits] = useState(() => loadFromStorage(STORAGE_KEYS.visits, []));
+  const [reviews, setReviews] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.reviews, INITIAL_REVIEWS)
+  );
+  const [reviewsConfig, setReviewsConfig] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.reviewsConfig, DEFAULT_REVIEWS_CONFIG)
+  );
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -76,6 +85,18 @@ export default function App() {
       localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
     } catch {}
   }, [orders]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.reviews, JSON.stringify(reviews));
+    } catch {}
+  }, [reviews]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.reviewsConfig, JSON.stringify(reviewsConfig));
+    } catch {}
+  }, [reviewsConfig]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -268,6 +289,14 @@ export default function App() {
           onDuplicateItem={handleDuplicateItem}
           orders={orders}
           visits={visits}
+          reviews={reviews}
+          reviewsConfig={reviewsConfig}
+          onUpdateReviews={setReviews}
+          onUpdateReviewsConfig={setReviewsConfig}
+          onResetReviews={() => {
+            setReviews(INITIAL_REVIEWS);
+            setReviewsConfig(DEFAULT_REVIEWS_CONFIG);
+          }}
           onUpdateOrderStatus={(orderId, status) =>
             setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)))
           }
