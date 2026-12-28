@@ -18,10 +18,12 @@ import {
   Zap,
   Flame,
   LayoutGrid,
+  BarChart3,
 } from 'lucide-react';
 import { formatPrice, getWhatsAppUrl } from '../utils/format';
 import AdminItemModal from './AdminItemModal';
 import StandbyMenuEditor from './StandbyMenuEditor';
+import AnalyticsCustomersPanel from './AnalyticsCustomersPanel';
 
 export default function AdminPanel({
   items,
@@ -31,6 +33,7 @@ export default function AdminPanel({
   onDuplicateItem,
   orders,
   onUpdateOrderStatus,
+  visits = [],
   settings,
   onUpdateSettings,
   onResetMenu,
@@ -165,6 +168,7 @@ export default function AdminPanel({
       {/* Navigation Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-[#E8E2D6] pb-4">
         {[
+          { id: 'analytics', label: 'Clients & Analyse', icon: BarChart3 },
           { id: 'menu', label: `Carte & Brouillons (${items.length})`, icon: UtensilsCrossed },
           { id: 'standby', label: 'Standby Menu (1:1)', icon: LayoutGrid },
           { id: 'orders', label: `Commandes (${orders.length})`, icon: ClipboardList },
@@ -187,6 +191,15 @@ export default function AdminPanel({
           );
         })}
       </div>
+
+      {/* ================= TAB: ANALYTICS & CUSTOMERS CRM ================= */}
+      {activeTab === 'analytics' && (
+        <AnalyticsCustomersPanel
+          visits={visits}
+          orders={orders}
+          currency={settings.currency}
+        />
+      )}
 
       {/* ================= TAB 1: MENU & DRAFTS ================= */}
       {activeTab === 'menu' && (

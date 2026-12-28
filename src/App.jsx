@@ -6,11 +6,14 @@ import AdminPanel from './components/AdminPanel';
 
 const STOREFRONT_URL = 'https://candznine-ai.github.io/lunchbox-marketplace/';
 
+// Shared storage keys with lunchbox-marketplace so on https://candznine-ai.github.io
+// both hosts seamlessly share live visits, orders, customer numbers, and menu edits!
 const STORAGE_KEYS = {
-  items: 'lunchbox_admin_menu_items_v1',
-  settings: 'lunchbox_admin_settings_v1',
-  orders: 'lunchbox_admin_orders_v1',
-  standby: 'lunchbox_admin_standby_menu_v1',
+  items: 'lunchbox_menu_items_v2',
+  settings: 'lunchbox_settings_v2',
+  orders: 'lunchbox_orders_v2',
+  standby: 'lunchbox_standby_menu_v2',
+  visits: 'lunchbox_visits_v1',
   pin: 'lunchbox_admin_pin_v1',
 };
 
@@ -38,6 +41,7 @@ export default function App() {
     loadFromStorage(STORAGE_KEYS.settings, DEFAULT_SETTINGS)
   );
   const [orders, setOrders] = useState(() => loadFromStorage(STORAGE_KEYS.orders, []));
+  const [visits] = useState(() => loadFromStorage(STORAGE_KEYS.visits, []));
   const [toast, setToast] = useState('');
 
   useEffect(() => {
@@ -263,6 +267,7 @@ export default function App() {
           onToggleStatus={handleToggleStatus}
           onDuplicateItem={handleDuplicateItem}
           orders={orders}
+          visits={visits}
           onUpdateOrderStatus={(orderId, status) =>
             setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)))
           }
@@ -281,7 +286,7 @@ export default function App() {
           onUpdateStandbyMenu={setStandbyMenu}
           onResetStandbyMenu={() => setStandbyMenu(INITIAL_STANDBY_MENU)}
           onOpenStandbyView={() => window.open(STOREFRONT_URL, '_blank', 'noopener,noreferrer')}
-          initialTab="menu"
+          initialTab="analytics"
         />
       </div>
 
