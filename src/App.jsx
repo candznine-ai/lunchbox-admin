@@ -3,6 +3,7 @@ import { Lock, Unlock, ExternalLink, Sun, Moon, ShieldCheck, Check } from 'lucid
 import { INITIAL_MENU_ITEMS, DEFAULT_SETTINGS } from './data/initialData';
 import { INITIAL_STANDBY_MENU } from './data/standbyMenuData';
 import { INITIAL_REVIEWS, DEFAULT_REVIEWS_CONFIG } from './data/reviewsData';
+import { INITIAL_DAILY_BANNERS } from './data/dailyBannersData';
 import AdminPanel from './components/AdminPanel';
 
 const STOREFRONT_URL = 'https://candznine-ai.github.io/lunchbox-marketplace/';
@@ -17,6 +18,7 @@ const STORAGE_KEYS = {
   visits: 'lunchbox_visits_v1',
   reviews: 'lunchbox_reviews_v1',
   reviewsConfig: 'lunchbox_reviews_config_v1',
+  dailyBanners: 'lunchbox_daily_banners_v1',
   pin: 'lunchbox_admin_pin_v1',
 };
 
@@ -50,6 +52,9 @@ export default function App() {
   );
   const [reviewsConfig, setReviewsConfig] = useState(() =>
     loadFromStorage(STORAGE_KEYS.reviewsConfig, DEFAULT_REVIEWS_CONFIG)
+  );
+  const [dailyBanners, setDailyBanners] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.dailyBanners, INITIAL_DAILY_BANNERS)
   );
   const [toast, setToast] = useState('');
 
@@ -97,6 +102,12 @@ export default function App() {
       localStorage.setItem(STORAGE_KEYS.reviewsConfig, JSON.stringify(reviewsConfig));
     } catch {}
   }, [reviewsConfig]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEYS.dailyBanners, JSON.stringify(dailyBanners));
+    } catch {}
+  }, [dailyBanners]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -297,6 +308,9 @@ export default function App() {
             setReviews(INITIAL_REVIEWS);
             setReviewsConfig(DEFAULT_REVIEWS_CONFIG);
           }}
+          dailyBanners={dailyBanners}
+          onUpdateDailyBanners={setDailyBanners}
+          onResetDailyBanners={() => setDailyBanners(INITIAL_DAILY_BANNERS)}
           onUpdateOrderStatus={(orderId, status) =>
             setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status } : o)))
           }

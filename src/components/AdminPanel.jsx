@@ -20,12 +20,14 @@ import {
   LayoutGrid,
   BarChart3,
   Star,
+  Tag,
 } from 'lucide-react';
 import { formatPrice, getWhatsAppUrl } from '../utils/format';
 import AdminItemModal from './AdminItemModal';
 import StandbyMenuEditor from './StandbyMenuEditor';
 import AnalyticsCustomersPanel from './AnalyticsCustomersPanel';
 import ReviewsAdminPanel from './ReviewsAdminPanel';
+import DailyBannersAdmin from './DailyBannersAdmin';
 
 export default function AdminPanel({
   items,
@@ -41,6 +43,9 @@ export default function AdminPanel({
   onUpdateReviews,
   onUpdateReviewsConfig,
   onResetReviews,
+  dailyBanners,
+  onUpdateDailyBanners,
+  onResetDailyBanners,
   settings,
   onUpdateSettings,
   onResetMenu,
@@ -176,6 +181,7 @@ export default function AdminPanel({
       <div className="flex flex-wrap gap-2 border-b border-[#E8E2D6] pb-4">
         {[
           { id: 'analytics', label: 'Clients & Analyse', icon: BarChart3 },
+          { id: 'banners', label: 'Spécial & Promo', icon: Tag },
           { id: 'reviews', label: `Avis Clients (${reviews.length})`, icon: Star },
           { id: 'menu', label: `Carte & Brouillons (${items.length})`, icon: UtensilsCrossed },
           { id: 'standby', label: 'Standby Menu (1:1)', icon: LayoutGrid },
@@ -206,6 +212,16 @@ export default function AdminPanel({
           visits={visits}
           orders={orders}
           currency={settings.currency}
+        />
+      )}
+
+      {/* ================= TAB: DAILY SPECIAL & DISCOUNT BANNERS ================= */}
+      {activeTab === 'banners' && (
+        <DailyBannersAdmin
+          banners={dailyBanners}
+          currency={settings.currency}
+          onUpdateBanners={onUpdateDailyBanners}
+          onResetBanners={onResetDailyBanners}
         />
       )}
 
